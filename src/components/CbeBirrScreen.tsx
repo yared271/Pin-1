@@ -117,7 +117,7 @@ export const CbeBirrScreen: React.FC<CbeBirrScreenProps> = ({
     : account.accountNumber;
 
   return (
-    <div className="w-full sm:max-w-[390px] min-h-[100dvh] sm:min-h-0 sm:h-[780px] sm:max-h-[92dvh] bg-[#e9edf2] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none animate-in fade-in">
+    <div className="w-full h-[100dvh] sm:max-w-[390px] sm:h-[844px] sm:max-h-[95dvh] bg-[#e9edf2] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none animate-in fade-in">
       {/* Header */}
       <div className="bg-gradient-to-b from-[#4a147b] to-[#3f106b] text-white p-3.5 flex items-center justify-between shrink-0 shadow-md">
         <div className="flex items-center gap-3">

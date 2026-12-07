@@ -116,7 +116,10 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
   latestIncomingSmsTx = null,
   onDismissIncomingSms,
 }) => {
-  const [hideBalance, setHideBalance] = useState(true);
+  const [hideBalance, setHideBalance] = useState(() => {
+    const saved = localStorage.getItem('cbe_hide_balance_default');
+    return saved === 'false' ? false : true;
+  });
   const [copied, setCopied] = useState(false);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -138,7 +141,12 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
   const [showConfirmNewPin, setShowConfirmNewPin] = useState(false);
   const [pinChangeError, setPinChangeError] = useState('');
   const [pinChangeSuccess, setPinChangeSuccess] = useState('');
-  const [biometricEnabled, setBiometricEnabled] = useState(true);
+  const [biometricEnabled] = useState(false);
+  const [shakeToRefresh, setShakeToRefresh] = useState(() => localStorage.getItem('cbe_shake_refresh') !== 'false');
+  const [smsAlertsEnabled, setSmsAlertsEnabled] = useState(() => localStorage.getItem('cbe_sms_alerts_enabled') !== 'false');
+  const [pushNotificationsEnabled, setPushNotificationsEnabled] = useState(() => localStorage.getItem('cbe_push_notifications_enabled') !== 'false');
+  const [passphraseInput, setPassphraseInput] = useState(() => localStorage.getItem('cbe_login_passphrase') || '');
+  const [passphraseSavedMsg, setPassphraseSavedMsg] = useState('');
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [privacyModalType, setPrivacyModalType] = useState<'privacy' | 'terms'>('privacy');
 
@@ -240,7 +248,7 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
     : null;
 
   return (
-    <div className="w-full sm:max-w-[390px] h-[100dvh] sm:h-[780px] sm:max-h-[92dvh] bg-[#f1f3f7] text-slate-800 flex flex-col mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none">
+    <div className="w-full h-[100dvh] sm:max-w-[390px] sm:h-[844px] sm:max-h-[95dvh] bg-[#f1f3f7] text-slate-800 flex flex-col mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none">
       {/* Top Phone-Style CBE Text Notification (shown when money is sent or received, with X close button) */}
       {incomingSmsFormatted && !showCbeSmsModal && (
         <div className="absolute top-2.5 left-2.5 right-2.5 z-50 bg-[#1b180e]/95 text-[#f3eee0] px-3.5 py-3 rounded-[22px] shadow-2xl border border-[#c5ad69]/45 backdrop-blur-md flex items-start gap-2.5 animate-in fade-in slide-in-from-top-4 duration-300">
@@ -335,7 +343,10 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
           </div>
           
           <div className="flex items-center gap-4">
-            <button className="text-white hover:opacity-80 transition-opacity p-1 cursor-pointer">
+            <button
+              onClick={onOpenSearch}
+              className="text-white hover:opacity-80 transition-opacity p-1 cursor-pointer"
+            >
               <Search className="w-5 h-5 stroke-[2.3]" />
             </button>
             <button 
@@ -1060,25 +1071,27 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
                   Security Settings
                 </h3>
 
-                {/* 1. Biometric Login */}
+                {/* 1. Biometric Login (Disabled for now) */}
                 <button
                   onClick={() => setSettingsSubView('biometric')}
-                  className="w-full bg-white p-4 rounded-[18px] border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center justify-between hover:border-purple-300 transition-all cursor-pointer text-left active:scale-[0.99]"
+                  className="w-full bg-white p-4 rounded-[18px] border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center justify-between hover:border-slate-200 transition-all cursor-pointer text-left active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-[#461a84]">
+                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                       <Fingerprint className="w-5 h-5 stroke-[2]" />
                     </div>
                     <div>
-                      <h4 className="font-extrabold text-slate-800 text-[12.5px] leading-tight">
+                      <h4 className="font-extrabold text-slate-700 text-[12.5px] leading-tight">
                         Biometric Login
                       </h4>
                       <p className="text-[10.5px] text-slate-400 font-bold mt-0.5">
-                        {biometricEnabled ? 'Biometrics active' : 'Biometrics disabled'}
+                        {currentLang === 'am' ? 'ለጊዜው ጠፍቷል (Off)' : 'Off for now'}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4.5 h-4.5 text-slate-300" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                    OFF
+                  </span>
                 </button>
 
                 {/* 2. Change PIN */}
@@ -1370,49 +1383,90 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
 
               {settingsSubView === 'account_pref' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400 font-semibold">
-                    Config your account visibility and preferences.
+                  <p className="text-xs text-slate-500 font-semibold">
+                    Configure your account visibility and preferences.
                   </p>
                   
-                  <div className="bg-slate-50 p-4.5 rounded-3xl space-y-3.5 border border-slate-100">
+                  <div className="bg-white p-4.5 rounded-3xl space-y-3.5 border border-slate-100 shadow-2xs">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-700">Hide balance by default</span>
                       <input
                         type="checkbox"
                         checked={hideBalance}
-                        onChange={(e) => setHideBalance(e.target.checked)}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setHideBalance(val);
+                          localStorage.setItem('cbe_hide_balance_default', String(val));
+                        }}
                         className="w-4.5 h-4.5 accent-[#461a84] rounded-lg cursor-pointer"
                       />
                     </div>
-                    <div className="flex items-center justify-between border-t border-slate-200/50 pt-3">
+                    <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                       <span className="text-xs font-bold text-slate-700">Enable Shake to Refresh</span>
-                      <input type="checkbox" defaultChecked className="w-4.5 h-4.5 accent-[#461a84] cursor-pointer" />
+                      <input
+                        type="checkbox"
+                        checked={shakeToRefresh}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setShakeToRefresh(val);
+                          localStorage.setItem('cbe_shake_refresh', String(val));
+                        }}
+                        className="w-4.5 h-4.5 accent-[#461a84] cursor-pointer"
+                      />
                     </div>
                   </div>
+
+                  {onOpenMyInfo && (
+                    <button
+                      type="button"
+                      onClick={onOpenMyInfo}
+                      className="w-full py-3.5 bg-[#461a84] hover:bg-[#3a146f] text-white font-extrabold text-xs rounded-full shadow-md cursor-pointer transition-all"
+                    >
+                      View My Account Information
+                    </button>
+                  )}
                 </div>
               )}
 
               {settingsSubView === 'notifications' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400 font-semibold">
+                  <p className="text-xs text-slate-500 font-semibold">
                     Toggle your real-time banking notifications.
                   </p>
                   
-                  <div className="bg-slate-50 p-4.5 rounded-3xl space-y-4 border border-slate-100">
+                  <div className="bg-white p-4.5 rounded-3xl space-y-4 border border-slate-100 shadow-2xs">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-xs font-bold text-slate-700 block">SMS Alerts</span>
                         <span className="text-[9.5px] text-slate-400 font-medium">Alert on transfers and deposits</span>
                       </div>
-                      <input type="checkbox" defaultChecked className="w-5 h-5 accent-[#461a84] cursor-pointer" />
+                      <input
+                        type="checkbox"
+                        checked={smsAlertsEnabled}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setSmsAlertsEnabled(val);
+                          localStorage.setItem('cbe_sms_alerts_enabled', String(val));
+                        }}
+                        className="w-5 h-5 accent-[#461a84] cursor-pointer"
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-slate-200/50 pt-3.5">
+                    <div className="flex items-center justify-between border-t border-slate-100 pt-3.5">
                       <div>
                         <span className="text-xs font-bold text-slate-700 block">Push Notifications</span>
                         <span className="text-[9.5px] text-slate-400 font-medium">Offers and monthly reports</span>
                       </div>
-                      <input type="checkbox" defaultChecked className="w-5 h-5 accent-[#461a84] cursor-pointer" />
+                      <input
+                        type="checkbox"
+                        checked={pushNotificationsEnabled}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setPushNotificationsEnabled(val);
+                          localStorage.setItem('cbe_push_notifications_enabled', String(val));
+                        }}
+                        className="w-5 h-5 accent-[#461a84] cursor-pointer"
+                      />
                     </div>
                   </div>
                 </div>
@@ -1420,20 +1474,24 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
 
               {settingsSubView === 'biometric' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400 font-semibold leading-relaxed">
-                    Toggle fast biometric login (Face ID / Fingerprint ID) for secure instant access.
+                  <p className="text-xs text-slate-500 font-semibold leading-relaxed">
+                    {currentLang === 'am'
+                      ? 'የጣት አሻራ (Fingerprint / Biometric) መግቢያ ለጊዜው ጠፍቷል። እባክዎ የይለፍ ፒን (PIN) ይጠቀሙ።'
+                      : 'Fingerprint / Biometric password login is turned OFF for now. Please use your PIN.'}
                   </p>
 
-                  <div className="bg-purple-50/50 border border-purple-100 p-5 rounded-3xl flex items-center justify-between">
+                  <div className="bg-white border border-slate-200 p-5 rounded-3xl flex items-center justify-between opacity-85">
                     <div>
-                      <span className="text-xs font-bold text-[#461a84] block">Enable Fingerprint / Face ID</span>
-                      <span className="text-[9.5px] text-slate-400 font-bold mt-0.5 block">Fast authentication on startup</span>
+                      <span className="text-xs font-bold text-slate-700 block">Fingerprint / Face ID</span>
+                      <span className="text-[10px] text-slate-400 font-bold mt-0.5 block">
+                        {currentLang === 'am' ? 'ለጊዜው ጠፍቷል (Off)' : 'Disabled for now'}
+                      </span>
                     </div>
                     <input
                       type="checkbox"
                       checked={biometricEnabled}
-                      onChange={(e) => setBiometricEnabled(e.target.checked)}
-                      className="w-5 h-5 accent-[#461a84] cursor-pointer"
+                      disabled
+                      className="w-5 h-5 accent-slate-400 cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -1441,19 +1499,36 @@ export const CbeHomeScreen: React.FC<CbeHomeScreenProps> = ({
 
               {settingsSubView === 'change_passphrase' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400 font-semibold leading-relaxed">
+                  <p className="text-xs text-slate-500 font-semibold leading-relaxed">
                     Set a customized greeting login passphrase sentence.
                   </p>
 
                   <div className="space-y-3">
                     <input
                       type="text"
+                      value={passphraseInput}
+                      onChange={(e) => {
+                        setPassphraseSavedMsg('');
+                        setPassphraseInput(e.target.value);
+                      }}
                       placeholder="e.g. Always rely on Commercial Bank!"
-                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs outline-none focus:border-[#461a84]"
+                      className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs outline-none focus:border-[#461a84]"
                     />
+                    {passphraseSavedMsg && (
+                      <p className="text-xs font-bold text-emerald-600 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100 text-center">
+                        {passphraseSavedMsg}
+                      </p>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setSettingsSubView('main')}
+                      onClick={() => {
+                        localStorage.setItem('cbe_login_passphrase', passphraseInput.trim());
+                        setPassphraseSavedMsg('Passphrase saved successfully!');
+                        setTimeout(() => {
+                          setPassphraseSavedMsg('');
+                          setSettingsSubView('main');
+                        }, 900);
+                      }}
                       className="w-full py-3.5 bg-[#461a84] hover:bg-[#3a146f] text-white font-extrabold text-xs rounded-full shadow-md cursor-pointer"
                     >
                       Save Passphrase

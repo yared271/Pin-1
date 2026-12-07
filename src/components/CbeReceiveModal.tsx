@@ -125,7 +125,7 @@ export const CbeReceiveModal: React.FC<CbeReceiveModalProps> = ({
       {isFlashing && (
         <div className="fixed inset-0 z-[60] bg-white/90 pointer-events-none" />
       )}
-      <div className="bg-[#121016] text-white w-full max-w-[400px] rounded-[36px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col max-h-[90dvh]">
+      <div className="bg-[#121016] text-white w-full max-w-[390px] rounded-[32px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col max-h-[90dvh]">
         {/* Header Bar matching Image */}
         <div className="bg-[#701484] text-white p-4 flex items-center gap-3 shrink-0">
           <button

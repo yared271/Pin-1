@@ -528,7 +528,7 @@ export default function App() {
       ...newTx,
       senderName: formatEnglishNameOnly(userProfile.fullName || 'Yared Nigusse Teshome'),
       senderAccount: `ETB-${primaryAccount.accountNumber.slice(-4)}`,
-      receiverName: formatEnglishNameOnly(newTx.receiverName || 'Selamawit Tadesse Haile'),
+      receiverName: formatEnglishNameOnly(newTx.receiverName || 'CBE Customer'),
       receiverAccount: newTx.receiverAccount || '1000293847291',
       note: newTx.note ? newTx.note.replace(/mb transfer/i, 'MB Transfer') : 'MB Transfer',
     };
@@ -552,7 +552,7 @@ export default function App() {
   }));
 
   return (
-    <div className="min-h-[100dvh] bg-[#e9edf2] sm:bg-slate-950 flex items-center justify-center p-0 sm:p-4">
+    <div className="w-full h-[100dvh] sm:min-h-[100dvh] bg-[#e9edf2] sm:bg-slate-950 flex items-center justify-center p-0 sm:p-3 overflow-hidden">
       {/* 1. Register Screen */}
       {viewState === 'register' && (
         <CbeRegisterScreen
@@ -571,7 +571,6 @@ export default function App() {
           onSelectLang={(lang) => setCurrentLang(lang)}
           onLoginSuccess={() => setViewState('home')}
           onLoginWithPin={handleLoginWithPin}
-          onGoToRegister={() => setViewState('register')}
           logoUrl={loginLogoUrl}
         />
       )}

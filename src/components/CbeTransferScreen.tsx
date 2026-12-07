@@ -12,9 +12,7 @@ import {
   Eye,
   EyeOff,
   Wallet,
-  CheckCircle2,
   Calculator,
-  Loader2,
 } from 'lucide-react';
 import { CbeAccount, Language, Transaction } from '../types/banking';
 import { generateSecurityHash } from '../utils/smsParser';
@@ -67,10 +65,10 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isVerifiedAccount, setIsVerifiedAccount] = useState(false);
-  const [isLookingUp, setIsLookingUp] = useState(false);
   const [activeListTab, setActiveListTab] = useState<'recent' | 'beneficiaries'>('recent');
   const [registeredUsers, setRegisteredUsers] = useState<Array<{ fullName: string; accountNumber: string; phone: string }>>([]);
   const lookupSeqRef = useRef(0);
+  const autoFilledNameRef = useRef(false);
 
   useEffect(() => {
     const ownAccClean = (account.accountNumber || '').replace(/\D/g, '');
@@ -148,22 +146,6 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
 
   const ownMaskedAccount = maskAccountNumber(account.accountNumber);
 
-  const fallbackSampleName = (clean: string) => {
-    const sampleNames = [
-      'Selamawit Tadesse Haile',
-      'Mikyas Kassa Birhanu',
-      'Dawit Kebede Asfaw',
-      'Abebe Bikila Gebre',
-      'Bethel Worku Mekonnen',
-      'Chala Tolossa Dadi',
-      'Ermias Bekele Wolde',
-      'Tigist Mengistu Bekele',
-    ];
-    const hashIdx =
-      clean.split('').reduce((acc, c) => acc + parseInt(c, 10), 0) % sampleNames.length;
-    return sampleNames[hashIdx];
-  };
-
   const handleAccountChange = (val: string) => {
     const clean = val.replace(/\D/g, '').slice(0, 13);
     setAccountNumber(clean);
@@ -171,16 +153,20 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
     lookupSeqRef.current += 1;
     const seq = lookupSeqRef.current;
 
-    if (clean.length < 9) {
-      setIsLookingUp(false);
+    // Wait until full 13-digit CBE account (1000...) or >= 9-digit phone/account before looking up
+    if (clean.length < 9 || (clean.startsWith('1000') && clean.length < 13)) {
+      if (autoFilledNameRef.current) {
+        setRecipientName('');
+        autoFilledNameRef.current = false;
+      }
       return;
     }
 
     const match = findUserByAccountOrPhone(clean);
     if (match && match.userProfile.fullName) {
       setRecipientName(formatEnglishNameOnly(match.userProfile.fullName));
+      autoFilledNameRef.current = true;
       setIsVerifiedAccount(true);
-      setIsLookingUp(false);
       return;
     }
 
@@ -189,29 +175,31 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
     );
     if (verified) {
       setRecipientName(formatEnglishNameOnly(verified.fullName));
+      autoFilledNameRef.current = true;
       setIsVerifiedAccount(true);
-      setIsLookingUp(false);
       return;
     }
 
-    // Query backend /api/lookup first before falling back so registered friends' real names resolve cleanly
-    setIsLookingUp(true);
+    // Query backend /api/lookup for registered friends' real names; never invent random stranger names
     fetch(`/api/lookup?identifier=${encodeURIComponent(clean)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (seq !== lookupSeqRef.current) return;
-        setIsLookingUp(false);
         if (data && data.found && data.fullName) {
           setRecipientName(formatEnglishNameOnly(data.fullName));
+          autoFilledNameRef.current = true;
           setIsVerifiedAccount(true);
-        } else {
-          setRecipientName((prev) => prev.trim() || fallbackSampleName(clean));
+        } else if (autoFilledNameRef.current) {
+          setRecipientName('');
+          autoFilledNameRef.current = false;
         }
       })
       .catch(() => {
         if (seq !== lookupSeqRef.current) return;
-        setIsLookingUp(false);
-        setRecipientName((prev) => prev.trim() || fallbackSampleName(clean));
+        if (autoFilledNameRef.current) {
+          setRecipientName('');
+          autoFilledNameRef.current = false;
+        }
       });
   };
 
@@ -220,8 +208,8 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
     setAccountType('other');
     setAccountNumber(item.fullAccount);
     setRecipientName(formatEnglishNameOnly(item.name));
+    autoFilledNameRef.current = true;
     setIsVerifiedAccount(true);
-    setIsLookingUp(false);
     setTimeout(() => {
       amountInputRef.current?.focus();
       amountInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -261,27 +249,35 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
       const localMatch = findUserByAccountOrPhone(cleanAcc);
       if (localMatch?.userProfile?.fullName) {
         currentRecipient = formatEnglishNameOnly(localMatch.userProfile.fullName);
+        autoFilledNameRef.current = true;
         setIsVerifiedAccount(true);
       } else {
         try {
-          setIsLookingUp(true);
           const res = await fetch(`/api/lookup?identifier=${encodeURIComponent(cleanAcc)}`);
           if (res.ok) {
             const data = await res.json();
             if (data?.found && data.fullName) {
               currentRecipient = formatEnglishNameOnly(data.fullName);
+              autoFilledNameRef.current = true;
               setIsVerifiedAccount(true);
             }
           }
         } catch {
           // ignore network error
-        } finally {
-          setIsLookingUp(false);
         }
       }
     }
 
-    const resolvedName = formatCbeName(currentRecipient || fallbackSampleName(cleanAcc));
+    if (!currentRecipient) {
+      setError(
+        currentLang === 'am'
+          ? 'እባክዎ የተቀባዩን ሙሉ ስም ያስገቡ'
+          : 'Please enter the recipient full name'
+      );
+      return;
+    }
+
+    const resolvedName = formatCbeName(currentRecipient);
     setRecipientName(resolvedName);
 
     const numAmount = parseFloat(amount);
@@ -309,9 +305,7 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
   const executeConfirmedTransfer = () => {
     setConfirmStep('closed');
     const cleanAcc = accountNumber.replace(/\D/g, '');
-    const resolvedRecipient = formatCbeName(
-      recipientName.trim() || 'Selamawit Tadesse Haile'
-    );
+    const resolvedRecipient = formatCbeName(recipientName.trim() || 'CBE Customer');
     const numAmount = parseFloat(amount);
 
     // Save to Recent Transfers list
@@ -374,7 +368,7 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
   const recipientMasked = maskAccountNumber(accountNumber);
 
   return (
-    <div className="w-full sm:max-w-[390px] min-h-[100dvh] sm:min-h-0 sm:h-[780px] sm:max-h-[92dvh] bg-[#4a147b] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans">
+    <div className="w-full h-[100dvh] sm:max-w-[390px] sm:h-[844px] sm:max-h-[95dvh] bg-[#4a147b] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans">
       {/* Header Bar */}
       <div className="bg-gradient-to-b from-[#4a147b] to-[#3f106b] px-4 pt-3.5 pb-3.5 flex items-center justify-between text-white shrink-0">
         <div className="flex items-center gap-3">
@@ -418,6 +412,8 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
                 setAccountType('other');
                 setAccountNumber('');
                 setRecipientName('');
+                autoFilledNameRef.current = false;
+                setIsVerifiedAccount(false);
               }}
               className={`p-3 rounded-xl border flex items-center justify-between text-xs font-medium transition-all cursor-pointer ${
                 accountType === 'other'
@@ -443,6 +439,8 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
                 setAccountType('own');
                 setAccountNumber(account.accountNumber);
                 setRecipientName(resolvedSenderName);
+                autoFilledNameRef.current = true;
+                setIsVerifiedAccount(true);
               }}
               className={`p-3 rounded-xl border flex items-center justify-between text-xs font-medium transition-all cursor-pointer ${
                 accountType === 'own'
@@ -550,37 +548,20 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
           </div>
 
           {/* Input 2: Recipient Full Name */}
-          <div className="space-y-1">
-            <div className="relative">
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                <User className="w-5 h-5 stroke-[1.8]" />
-              </div>
-              <input
-                type="text"
-                value={recipientName}
-                onChange={(e) => setRecipientName(e.target.value)}
-                placeholder="Enter Recipient Full Name*"
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-300/80 rounded-2xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-[#461a84] focus:ring-1 focus:ring-[#461a84] outline-none transition-all shadow-xs"
-              />
+          <div className="relative">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+              <User className="w-5 h-5 stroke-[1.8]" />
             </div>
-            {isLookingUp && accountType === 'other' && (
-              <div className="flex items-center gap-1.5 px-2 text-[10.5px] text-purple-700 font-semibold">
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                <span>
-                  {currentLang === 'am' ? 'የሒሳብ ባለቤቱን በማረጋገጥ ላይ...' : 'Verifying CBE account holder...'}
-                </span>
-              </div>
-            )}
-            {isVerifiedAccount && !isLookingUp && accountType === 'other' && (
-              <div className="flex items-center gap-1.5 px-2 text-[10.5px] text-emerald-700 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>
-                  {currentLang === 'am'
-                    ? 'የተረጋገጠ የንግድ ባንክ ሒሳብ (ብር በቀጥታ ይገባል)'
-                    : 'Verified CBE Account — live balance credit enabled'}
-                </span>
-              </div>
-            )}
+            <input
+              type="text"
+              value={recipientName}
+              onChange={(e) => {
+                autoFilledNameRef.current = false;
+                setRecipientName(e.target.value);
+              }}
+              placeholder="Enter Recipient Full Name*"
+              className="w-full pl-11 pr-4 py-3 bg-white border border-slate-300/80 rounded-2xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-[#461a84] focus:ring-1 focus:ring-[#461a84] outline-none transition-all shadow-xs"
+            />
           </div>
 
           {/* Input 3: Amount */}
@@ -692,50 +673,40 @@ export const CbeTransferScreen: React.FC<CbeTransferScreenProps> = ({
 
           {activeListTab === 'beneficiaries' ? (
             <div className="space-y-2">
-              {registeredUsers.length > 0 && (
-                <div className="space-y-2 pb-1">
-                  <div className="text-[10.5px] font-bold text-emerald-700 uppercase tracking-wider px-1 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>
-                      {currentLang === 'am' ? 'የተመዘገቡ የ-CBE ተጠቃሚዎች' : 'Registered CBE Users (Live Credit)'}
-                    </span>
-                  </div>
-                  {registeredUsers.map((u) => (
-                    <div
-                      key={u.accountNumber}
-                      onClick={() =>
-                        handleSelectRecent({
-                          id: u.accountNumber,
-                          name: u.fullName,
-                          maskedAccount: maskAccountNumber(u.accountNumber),
-                          fullAccount: u.accountNumber,
-                        })
-                      }
-                      className="bg-white rounded-xl p-3 border border-emerald-100 flex items-center justify-between shadow-xs hover:border-emerald-300 transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 tracking-wider">
-                          {u.fullName
-                            .split(' ')
-                            .map((n) => n[0])
-                            .join('')
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-800 group-hover:text-[#461a84] transition-colors truncate">
-                            {u.fullName}
-                          </div>
-                          <div className="text-[11px] font-sans tabular-nums text-slate-500 mt-0.5">
-                            {u.accountNumber}
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-emerald-600 shrink-0" />
+              {registeredUsers.map((u) => (
+                <div
+                  key={u.accountNumber}
+                  onClick={() =>
+                    handleSelectRecent({
+                      id: u.accountNumber,
+                      name: u.fullName,
+                      maskedAccount: maskAccountNumber(u.accountNumber),
+                      fullAccount: u.accountNumber,
+                    })
+                  }
+                  className="bg-white rounded-xl p-3 border border-slate-100 flex items-center justify-between shadow-xs hover:border-purple-200 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-purple-50 text-[#461a84] font-bold text-xs flex items-center justify-center shrink-0 tracking-wider">
+                      {u.fullName
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
                     </div>
-                  ))}
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-800 group-hover:text-[#461a84] transition-colors truncate">
+                        {u.fullName}
+                      </div>
+                      <div className="text-[11px] font-sans tabular-nums text-slate-400 mt-0.5">
+                        {u.accountNumber}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#461a84] shrink-0" />
                 </div>
-              )}
+              ))}
 
               {VERIFIED_CBE_BENEFICIARIES.map((b) => (
                 <div

@@ -208,7 +208,7 @@ export const CbeSuccessScreen: React.FC<CbeSuccessScreenProps> = ({
   };
 
   return (
-    <div className="w-full sm:max-w-[390px] min-h-[100dvh] sm:min-h-0 sm:h-[780px] sm:max-h-[92dvh] bg-[#74168b] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none">
+    <div className="w-full h-[100dvh] sm:max-w-[390px] sm:h-[844px] sm:max-h-[95dvh] bg-[#74168b] text-slate-800 flex flex-col justify-between mx-auto relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 shadow-2xl overflow-hidden font-sans select-none">
       {/* Camera Shutter Flash Overlay */}
       {isFlashing && (
         <div className="fixed inset-0 z-50 bg-white/95 pointer-events-none animate-out fade-out duration-200" />

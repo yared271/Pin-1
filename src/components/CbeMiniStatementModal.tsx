@@ -19,7 +19,7 @@ export const CbeMiniStatementModal: React.FC<CbeMiniStatementModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#121016]/95 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-in fade-in select-none">
-      <div className="bg-white text-slate-800 w-full max-w-[400px] rounded-[36px] overflow-hidden shadow-2xl border border-slate-200 flex flex-col min-h-[480px] max-h-[90dvh]">
+      <div className="bg-white text-slate-800 w-full max-w-[390px] rounded-[32px] overflow-hidden shadow-2xl border border-slate-200 flex flex-col min-h-[480px] max-h-[90dvh]">
         {/* Purple Header Bar matching Image */}
         <div className="bg-[#701484] text-white p-4 flex items-center gap-3 shrink-0">
           <button

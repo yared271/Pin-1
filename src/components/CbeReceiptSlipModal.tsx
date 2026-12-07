@@ -161,7 +161,7 @@ Verified & Settled via CBE Core Banking Network
       {isFlashing && (
         <div className="fixed inset-0 z-[60] bg-white/90 pointer-events-none" />
       )}
-      <div className="relative w-full max-w-[400px] bg-[#240626] border border-purple-800/80 rounded-[28px] shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col text-slate-100">
+      <div className="relative w-full max-w-[390px] bg-[#240626] border border-purple-800/80 rounded-[28px] shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col text-slate-100">
         {/* Modal Top Action Bar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-purple-900 bg-purple-950/90 shrink-0">
           <div className="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">

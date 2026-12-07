@@ -128,18 +128,7 @@ export const CbeTransferModal: React.FC<CbeTransferModalProps> = ({
         // Offline fallback below
       }
 
-      const randomNames = [
-        'KASSAHUN GIZACHEW BEKELE',
-        'TSEHAY WORKU ASSEFA',
-        'BERHANU TADESSE HAILE',
-        'ASTER MEKONNEN GOBENA',
-        'HABTAMU ALEMU TEFERA',
-      ];
-      const assigned =
-        randomNames[
-          Math.abs(cleanAcc.split('').reduce((a, b) => a + b.charCodeAt(0), 0)) % randomNames.length
-        ];
-      setVerifiedName(assigned);
+      setError('Account holder not found. Please check the 13-digit CBE account number.');
     } finally {
       setIsValidating(false);
     }

@@ -281,8 +281,8 @@ export const CbeScanQrModal: React.FC<CbeScanQrModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 select-none">
-      <div className={`w-full sm:max-w-[390px] h-[100dvh] sm:h-[780px] sm:max-h-[92dvh] relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 overflow-hidden transition-colors duration-300 ${isLightOn ? 'bg-amber-950/90' : 'bg-slate-950'} text-white flex flex-col justify-between shadow-2xl`}>
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-0 sm:p-3 animate-in fade-in duration-200 select-none">
+      <div className={`w-full h-[100dvh] sm:max-w-[390px] sm:h-[844px] sm:max-h-[95dvh] relative sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 overflow-hidden transition-colors duration-300 ${isLightOn ? 'bg-amber-950/90' : 'bg-slate-950'} text-white flex flex-col justify-between shadow-2xl`}>
       {/* Hidden Gallery Input */}
       <input
         type="file"
