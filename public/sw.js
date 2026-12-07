@@ -1,14 +1,14 @@
 // CBE Mobile Banking - Official Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'cbe-mobile-cache-v3';
+const CACHE_NAME = 'cbe-mobile-cache-v4';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/manifest.json?v=3',
-  '/pwa-192x192.png?v=3',
-  '/pwa-512x512.png?v=3',
-  '/pwa-maskable-512x512.png?v=3',
-  '/apple-touch-icon.png?v=3',
-  '/favicon.png?v=3',
+  '/manifest.json?v=4',
+  '/pwa-192x192.png?v=4',
+  '/pwa-512x512.png?v=4',
+  '/pwa-maskable-512x512.png?v=4',
+  '/apple-touch-icon.png?v=4',
+  '/favicon.png?v=4',
   '/cbe_logo.png'
 ];
 

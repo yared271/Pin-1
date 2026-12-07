@@ -1,32 +1,32 @@
 {
   "id": "/",
   "name": "CBE Mobile Banking",
-  "short_name": "CBE Mobile",
+  "short_name": "CBE Mobile Banking",
   "description": "Commercial Bank of Ethiopia - Official Mobile Banking App",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
   "orientation": "portrait-primary",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#5c1286",
+  "background_color": "#d8a876",
   "prefer_related_applications": false,
   "categories": ["finance", "banking", "business"],
   "icons": [
     {
-      "src": "/pwa-192x192.png?v=3",
+      "src": "/pwa-192x192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png?v=3",
+      "src": "/pwa-512x512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-maskable-512x512.png?v=3",
+      "src": "/pwa-maskable-512x512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
