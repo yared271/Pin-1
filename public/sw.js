@@ -1,14 +1,14 @@
 // CBE Mobile Banking - Official Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'cbe-mobile-cache-v5';
+const CACHE_NAME = 'cbe-mobile-cache-v6';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/manifest.json?v=5',
-  '/pwa-192x192.png?v=5',
-  '/pwa-512x512.png?v=5',
-  '/pwa-maskable-512x512.png?v=5',
-  '/apple-touch-icon.png?v=5',
-  '/favicon.png?v=5',
+  '/manifest.json?v=6',
+  '/pwa-192x192.png?v=6',
+  '/pwa-512x512.png?v=6',
+  '/pwa-maskable-512x512.png?v=6',
+  '/apple-touch-icon.png?v=6',
+  '/favicon.png?v=6',
   '/cbe_logo.png'
 ];
 
@@ -53,6 +53,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first for HTML navigation and manifest so splash/theme updates apply immediately
+  if (event.request.mode === 'navigate' || url.pathname === '/manifest.json') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((res) => res || caches.match('/index.html') || caches.match('/')))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
@@ -69,12 +87,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          // If offline and request is HTML navigation, return cached root/index.html
-          if (event.request.mode === 'navigate') {
-            return caches.match('/index.html') || caches.match('/');
-          }
-        });
+        .catch(() => cachedResponse || Response.error());
 
       return cachedResponse || fetchPromise;
     })

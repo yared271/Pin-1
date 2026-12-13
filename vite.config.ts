@@ -10,6 +10,7 @@ export default defineConfig(() => {
       react(), 
       tailwindcss(),
       VitePWA({
+        injectRegister: null,
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon.png',
@@ -28,7 +29,7 @@ export default defineConfig(() => {
         manifest: {
           id: '/',
           name: 'CBE Mobile Banking',
-          short_name: 'CBE Mobile',
+          short_name: 'CBE Mobile Banking',
           description: 'Commercial Bank of Ethiopia - Official Mobile Banking App',
           theme_color: '#ffffff',
           background_color: '#ffffff',
@@ -39,19 +40,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png?v=3',
+              src: '/pwa-192x192.png?v=6',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png?v=3',
+              src: '/pwa-512x512.png?v=6',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png?v=3',
+              src: '/pwa-maskable-512x512.png?v=6',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -59,8 +60,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
     ],

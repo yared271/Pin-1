@@ -685,7 +685,7 @@ export const CbeSettingsModal: React.FC<CbeSettingsModalProps> = ({
         <div className="fixed inset-0 z-60 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white w-full max-w-[360px] rounded-3xl p-5 space-y-3 shadow-2xl text-center">
             <Fingerprint className="w-12 h-12 text-slate-400 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-800">Biometric Login (OFF)</h3>
+            <h3 className="text-sm font-bold text-slate-800">Biometric Login</h3>
             <p className="text-xs text-slate-500">
               {currentLang === 'am'
                 ? 'የጣት አሻራ መግቢያ ለጊዜው ጠፍቷል። እባክዎ ፒን (PIN) ይጠቀሙ።'

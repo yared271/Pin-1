@@ -82,8 +82,8 @@ export const CbeLoginScreen: React.FC<CbeLoginScreenProps> = ({
     setErrorMsg('');
     setInfoMessage(
       currentLang === 'am'
-        ? 'የጣት አሻራ (Fingerprint) መግቢያ ለጊዜው ጠፍቷል። እባክዎ ፒን (PIN) ተጠቅመው ይግቡ።'
-        : 'Biometrics is turned OFF for now. Please login using your PIN.'
+        ? 'እባክዎ ለመግባት ፒን (PIN) ያስገቡ።'
+        : 'Please enter your PIN to log in.'
     );
   };
 
@@ -215,18 +215,18 @@ export const CbeLoginScreen: React.FC<CbeLoginScreenProps> = ({
             </div>
           </div>
 
-          {/* Biometrics Circular Button (Kept OFF for now per user request) */}
+          {/* Biometrics Circular Button */}
           <div className="pt-3 flex flex-col items-center">
             <button
               type="button"
               onClick={handleBiometricsClick}
-              className="w-14 h-14 rounded-full bg-[#7c1692]/45 hover:bg-[#7c1692]/55 active:scale-95 text-white shadow-sm flex items-center justify-center transition-all cursor-pointer relative"
-              title={currentLang === 'am' ? 'የጣት አሻራ ለጊዜው ጠፍቷል' : 'Biometrics Off for now'}
+              className="w-14 h-14 rounded-full bg-[#7c1692] hover:bg-[#661278] active:scale-95 text-white shadow-md shadow-[#7c1692]/25 flex items-center justify-center transition-all cursor-pointer relative"
+              aria-label={currentLang === 'am' ? 'የጣት አሻራ ይጠቀሙ' : 'Use Biometrics'}
             >
               <Fingerprint className="w-7 h-7 stroke-[1.9]" />
             </button>
-            <span className="mt-2.5 text-[10.5px] font-bold text-slate-400 uppercase tracking-[0.06em]">
-              {currentLang === 'am' ? 'የጣት አሻራ (OFF)' : 'USE BIOMETRICS (OFF)'}
+            <span className="mt-2.5 text-[10.5px] font-bold text-slate-600 uppercase tracking-[0.06em]">
+              {currentLang === 'am' ? 'የጣት አሻራ ይጠቀሙ' : 'USE BIOMETRICS'}
             </span>
           </div>
         </div>
