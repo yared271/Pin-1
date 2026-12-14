@@ -28,8 +28,8 @@ export default defineConfig(() => {
         },
         manifest: {
           id: '/',
-          name: 'CBE Mobile Banking',
-          short_name: 'CBE Mobile Banking',
+          name: 'CBE Mobile',
+          short_name: 'CBE Mobile',
           description: 'Commercial Bank of Ethiopia - Official Mobile Banking App',
           theme_color: '#ffffff',
           background_color: '#ffffff',
@@ -40,19 +40,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png?v=8',
+              src: '/pwa-192x192.png?v=9',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png?v=8',
+              src: '/pwa-512x512.png?v=9',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png?v=8',
+              src: '/pwa-maskable-512x512.png?v=9',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
